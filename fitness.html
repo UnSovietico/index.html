@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE FITNESS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF4500;
+    --gold: #FFB800;
+    --dark: #0A0A0A;
+    --darker: #050505;
+    --card: rgba(15,15,15,0.92);
+    --text: #F0EDE8;
+    --muted: #888;
+    --green: #39FF14;
+    --blue: #00C8FF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── SLIDESHOW BG ── */
+  .slideshow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.4s ease-in-out;
+  }
+  .slide.active { opacity: 1; }
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.78) 0%, rgba(10,5,0,0.6) 50%, rgba(255,69,0,0.12) 100%);
+  }
+
+  /* Unsplash fitness images */
+  .slide:nth-child(1) { background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1600'); }
+  .slide:nth-child(2) { background-image: url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1600'); }
+  .slide:nth-child(3) { background-image: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600'); }
+  .slide:nth-child(4) { background-image: url('https://images.unsplash.com/photo-1546483875-ad9014c88eba?w=1600'); }
+  .slide:nth-child(5) { background-image: url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=1600'); }
+
+  /* ── SLIDE INDICATORS ── */
+  .slide-dots {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--fire); transform: scale(1.4); }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--text);
+  }
+  .logo span { color: var(--fire); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,237,232,0.7);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--fire); }
+  .nav-links a.active-nav { color: var(--fire); border-bottom: 1px solid var(--fire); padding-bottom: 2px; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO / LOGIN PAGE ── */
+  #page-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 80px;
+  }
+
+  .login-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1100px;
+    width: 90%;
+    padding: 40px 0;
+  }
+
+  .hero-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 8vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: 2px;
+  }
+  .hero-text h1 .line-fire { color: var(--fire); }
+  .hero-text h1 .line-gold { color: var(--gold); }
+  .hero-text p {
+    margin-top: 24px;
+    font-size: 1.05rem;
+    color: rgba(240,237,232,0.65);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 380px;
+  }
+
+  .login-card {
+    background: var(--card);
+    border: 1px solid rgba(255,69,0,0.2);
+    border-radius: 2px;
+    padding: 44px 40px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .login-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+  }
+  .login-card .subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--fire);
+    background: rgba(255,69,0,0.06);
+  }
+  .form-group select option { background: #1a1a1a; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--fire);
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.4s;
+  }
+  .btn-primary:hover { background: #ff5a1f; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,69,0,0.4); }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:active { transform: translateY(0); }
+
+  .error-msg {
+    background: rgba(255,69,0,0.1);
+    border: 1px solid rgba(255,69,0,0.3);
+    border-radius: 2px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: #ff8060;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* ── DASHBOARD PAGE ── */
+  #page-dashboard {
+    padding: 100px 48px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .welcome-banner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .welcome-banner h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .welcome-banner h2 span { color: var(--fire); }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    padding: 10px 18px;
+    text-align: center;
+  }
+  .stat-chip .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-chip .lbl {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Goal badge */
+  .goal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 40px;
+  }
+  .goal-badge.lose { background: rgba(0,200,255,0.12); border: 1px solid rgba(0,200,255,0.3); color: var(--blue); }
+  .goal-badge.gain { background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.3); color: var(--green); }
+  .goal-badge.maintain { background: rgba(255,184,0,0.1); border: 1px solid rgba(255,184,0,0.3); color: var(--gold); }
+  .goal-badge .icon { font-size: 1.3rem; }
+
+  /* ── ROUTINE SECTIONS ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .routine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .routine-card {
+    background: rgba(15,15,15,0.88);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 2px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .routine-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+  .routine-card.cardio::before { background: var(--blue); }
+  .routine-card.strength::before { background: var(--fire); }
+  .routine-card.flex::before { background: var(--gold); }
+  .routine-card.hiit::before { background: var(--green); }
+
+  .routine-card:hover { transform: translateY(-3px); border-color: rgba(255,69,0,0.3); }
+
+  .routine-card .day-tag {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .routine-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .routine-card .exercises {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .routine-card .exercises li {
+    font-size: 0.82rem;
+    color: rgba(240,237,232,0.65);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .routine-card .exercises li::before {
+    content: '▸';
+    color: var(--fire);
+    font-size: 0.7rem;
+  }
+
+  .duration-tag {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+  }
+
+  /* Nutrition section */
+  .nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+  .nutrition-card {
+    background: rgba(15,15,15,0.7);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 2px;
+    padding: 20px;
+    text-align: center;
+  }
+  .nutrition-card .nut-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+  .nutrition-card h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .nutrition-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* Tips */
+  .tips-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+  .tip-item {
+    background: rgba(15,15,15,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 2px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 0.88rem;
+    color: rgba(240,237,232,0.7);
+    line-height: 1.5;
+  }
+  .tip-item .tip-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: rgba(255,69,0,0.3);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .logout-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(240,237,232,0.5);
+    padding: 9px 22px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--fire); color: var(--fire); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: rgba(10,10,10,0.95);
+    border-top: 1px solid rgba(255,69,0,0.2);
+    padding: 48px;
+    margin-top: 80px;
+    text-align: center;
+  }
+  footer nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    padding: 0;
+    background: none;
+    flex-wrap: wrap;
+  }
+  footer a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(240,237,232,0.6);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  footer a:hover { color: var(--fire); }
+  footer .separator {
+    color: rgba(255,255,255,0.1);
+    font-size: 1.2rem;
+  }
+  footer p {
+    margin-top: 24px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.6s ease forwards; opacity: 0; }
+  .fade-up:nth-child(1) { animation-delay: 0.1s; }
+  .fade-up:nth-child(2) { animation-delay: 0.2s; }
+  .fade-up:nth-child(3) { animation-delay: 0.3s; }
+  .fade-up:nth-child(4) { animation-delay: 0.4s; }
+  .fade-up:nth-child(5) { animation-delay: 0.5s; }
+  .fade-up:nth-child(6) { animation-delay: 0.6s; }
+  .fade-up:nth-child(7) { animation-delay: 0.7s; }
+
+  @media (max-width: 768px) {
+    .login-wrapper { grid-template-columns: 1fr; gap: 40px; padding: 20px; }
+    .hero-text { display: none; }
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    #page-dashboard { padding: 100px 20px 60px; }
+    .welcome-banner { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .tips-list { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND SLIDESHOW -->
+<div class="slideshow">
+  <div class="slide active"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+</div>
+<div class="slide-dots">
+  <div class="dot active" onclick="goToSlide(0)"></div>
+  <div class="dot" onclick="goToSlide(1)"></div>
+  <div class="dot" onclick="goToSlide(2)"></div>
+  <div class="dot" onclick="goToSlide(3)"></div>
+  <div class="dot" onclick="goToSlide(4)"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">FORGE<span>FIT</span></div>
+  <ul class="nav-links">
+    <li><a id="nav-inicio" onclick="showPage('login')">Inicio</a></li>
+    <li><a id="nav-rutina" onclick="scrollToSection('section-rutina')">Rutina</a></li>
+    <li><a id="nav-nutricion" onclick="scrollToSection('section-nutricion')">Nutrición</a></li>
+    <li><a id="nav-consejos" onclick="scrollToSection('section-consejos')">Consejos</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="page active">
+    <div class="login-wrapper">
+      <div class="hero-text">
+        <h1>
+          <span class="line-fire">FORJA</span><br>
+          <span>TU</span><br>
+          <span class="line-gold">CUERPO</span>
+        </h1>
+        <p>Tu plan de entrenamiento personalizado según tu peso y objetivos. Empieza hoy, transforma tu vida.</p>
+      </div>
+      <div class="login-card">
+        <h2>Comenzar</h2>
+        <p class="subtitle">Crea tu perfil de entrenamiento</p>
+        <div class="error-msg" id="errorMsg">Por favor completa todos los campos.</div>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="inp-name" placeholder="Ej: Carlos Herrera">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Edad (años)</label>
+            <input type="number" id="inp-age" placeholder="25" min="14" max="100">
+          </div>
+          <div class="form-group">
+            <label>Sexo</label>
+            <select id="inp-sex">
+              <option value="">— Selecciona —</option>
+              <option value="m">Masculino</option>
+              <option value="f">Femenino</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Peso actual (kg)</label>
+            <input type="number" id="inp-weight" placeholder="70" min="30" max="300">
+          </div>
+          <div class="form-group">
+            <label>Estatura (cm)</label>
+            <input type="number" id="inp-height" placeholder="170" min="100" max="250">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nivel de actividad</label>
+          <select id="inp-level">
+            <option value="">— Selecciona —</option>
+            <option value="beginner">Principiante</option>
+            <option value="intermediate">Intermedio</option>
+            <option value="advanced">Avanzado</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">OBTENER MI RUTINA →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page">
+    <div class="welcome-banner fade-up">
+      <div>
+        <h2>HOLA, <span id="dash-name">ATLETA</span></h2>
+        <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;letter-spacing:1px;">Tu plan personalizado está listo</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <div class="stats-row" id="stats-row"></div>
+        <button class="logout-btn" onclick="logout()">SALIR</button>
+      </div>
+    </div>
+
+    <div id="goal-area" class="fade-up"></div>
+
+    <div class="fade-up" id="section-rutina">
+      <div class="section-title">RUTINA SEMANAL</div>
+      <div class="routine-grid" id="routine-grid"></div>
+    </div>
+
+    <div class="fade-up" id="section-nutricion">
+      <div class="section-title">NUTRICIÓN RECOMENDADA</div>
+      <div class="nutrition-grid" id="nutrition-grid"></div>
+    </div>
+
+    <div class="fade-up" id="section-consejos">
+      <div class="section-title">CONSEJOS CLAVE</div>
+      <div class="tips-list" id="tips-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <nav>
+    <a href="#ayuda" onclick="alert('Sección de Ayuda'); return false;">Ayuda</a>
+    <span class="separator">|</span>
+    <a href="#nosotros" onclick="alert('Sobre Nosotros: FORGE FITNESS es tu plataforma de entrenamiento personalizado'); return false;">Sobre Nosotros</a>
+    <span class="separator">|</span>
+    <a href="#mas" onclick="alert('Aquí encontrarás más información sobre nuestros servicios premium'); return false;">Más de Nosotros</a>
+    <span class="separator">|</span>
+    <a href="#entrada" onclick="showPage('login'); return false;">Entra Ya</a>
+  </nav>
+  <p>© 2026 FORGE FITNESS. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+// ── SLIDESHOW ──
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.dot');
+
+function goToSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+}
+
+setInterval(() => {
+  goToSlide((currentSlide + 1) % slides.length);
+}, 4500);
+
+// ── USER DATA ──
+let userData = null;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Update nav active state
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active-nav'));
+  if (id === 'login') document.getElementById('nav-inicio').classList.add('active-nav');
+}
+
+function scrollToSection(sectionId) {
+  // If not on dashboard, go there first then scroll
+  if (!userData) { return; }
+  const dashPage = document.getElementById('page-dashboard');
+  if (!dashPage.classList.contains('active')) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    dashPage.classList.add('active');
+  }
+  setTimeout(() => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const offset = 80; // navbar height
+      const top = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+    // Highlight active nav link
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active-nav'));
+    const map = { 'section-rutina': 'nav-rutina', 'section-nutricion': 'nav-nutricion', 'section-consejos': 'nav-consejos' };
+    if (map[sectionId]) document.getElementById(map[sectionId]).classList.add('active-nav');
+  }, 50);
+}
+
+function handleLogin() {
+  const name   = document.getElementById('inp-name').value.trim();
+  const age    = parseInt(document.getElementById('inp-age').value);
+  const sex    = document.getElementById('inp-sex').value;
+  const weight = parseFloat(document.getElementById('inp-weight').value);
+  const height = parseFloat(document.getElementById('inp-height').value);
+  const level  = document.getElementById('inp-level').value;
+  const err    = document.getElementById('errorMsg');
+
+  if (!name || !age || !sex || !weight || !height || !level) {
+    err.style.display = 'block';
+    err.textContent = 'Por favor completa todos los campos.';
+    return;
+  }
+  if (age < 14 || age > 100) {
+    err.style.display = 'block'; err.textContent = 'Edad inválida.'; return;
+  }
+  if (weight < 30 || weight > 300) {
+    err.style.display = 'block'; err.textContent = 'Peso inválido.'; return;
+  }
+  err.style.display = 'none';
+
+  // IMC
+  const imc = weight / ((height / 100) ** 2);
+  let goal;
+  if (imc < 18.5)      goal = 'gain';
+  else if (imc < 25)   goal = 'maintain';
+  else                 goal = 'lose';
+
+  userData = { name, age, sex, weight, height, level, imc, goal };
+  buildDashboard();
+  showPage('dashboard');
+}
+
+function logout() {
+  userData = null;
+  showPage('login');
+}
+
+// ── ROUTINES DATA ──
+const routines = {
+  lose: [
+    { day:'Lunes', name:'CARDIO INTENSO', type:'cardio', dur:'50 min',
+      ex:['Caminata rápida 10 min','Trote continuo 20 min','Bicicleta estacionaria 15 min','Saltar la cuerda 5 min'] },
+    { day:'Martes', name:'FUERZA TREN SUPERIOR', type:'strength', dur:'55 min',
+      ex:['Press de banca 4×12','Remo con mancuerna 4×12','Curl de bíceps 3×15','Fondos en paralelas 3×12'] },
+    { day:'Miércoles', name:'HIIT + ABDOMEN', type:'hiit', dur:'40 min',
+      ex:['Burpees 4×15','Mountain climbers 4×20','Plancha 3×45 seg','Crunches 3×20','Jumping jacks 4×30'] },
+    { day:'Jueves', name:'FUERZA TREN INFERIOR', type:'strength', dur:'55 min',
+      ex:['Sentadillas 4×15','Lunges alternados 3×12','Peso muerto rumano 4×12','Elevaciones de pantorrilla 3×20'] },
+    { day:'Viernes', name:'CARDIO + CORE', type:'cardio', dur:'50 min',
+      ex:['Natación o elíptica 30 min','Russian twists 3×20','Plancha lateral 3×30 seg','Bicicleta abdominal 3×20'] },
+    { day:'Sábado', name:'CIRCUITO FULL BODY', type:'hiit', dur:'45 min',
+      ex:['Squat jump 3×15','Push-ups 3×15','Sentadilla con peso 3×12','Sprint 6×30 seg','Descanso activo'] },
+    { day:'Domingo', name:'FLEXIBILIDAD Y YOGA', type:'flex', dur:'35 min',
+      ex:['Estiramiento de isquiotibiales','Postura del guerrero','Estiramiento de cadera','Respiración profunda'] },
+  ],
+  gain: [
+    { day:'Lunes', name:'PECHO Y TRÍCEPS', type:'strength', dur:'60 min',
+      ex:['Press plano 5×8','Press inclinado 4×10','Aperturas 3×12','Press francés 4×10','Fondos lastrados 3×8'] },
+    { day:'Martes', name:'ESPALDA Y BÍCEPS', type:'strength', dur:'60 min',
+      ex:['Dominadas lastradas 4×8','Remo con barra 4×10','Pull-down agarre ancho 3×12','Curl predicador 4×10'] },
+    { day:'Miércoles', name:'PIERNAS VOLUMEN', type:'strength', dur:'65 min',
+      ex:['Sentadilla trasera 5×6','Prensa 4×10','Extensión de cuádriceps 3×12','Curl femoral 3×12','Pantorrillas 4×15'] },
+    { day:'Jueves', name:'HOMBROS Y TRAPECIO', type:'strength', dur:'55 min',
+      ex:['Press militar 4×10','Elevaciones laterales 4×12','Pájaro 3×12','Encogimientos con barra 3×15'] },
+    { day:'Viernes', name:'FULL BODY EXPLOSIVO', type:'hiit', dur:'50 min',
+      ex:['Sentadilla olímpica 4×6','Peso muerto 4×5','Clean and press 3×8','Farmer walk 4×30m'] },
+    { day:'Sábado', name:'BRAZOS ESPECIALIZACIÓN', type:'strength', dur:'50 min',
+      ex:['Curl con barra 4×10','Curl martillo 3×12','Press cerrado 4×10','Extensión sobre cabeza 3×12'] },
+    { day:'Domingo', name:'RECUPERACIÓN ACTIVA', type:'flex', dur:'30 min',
+      ex:['Foam roller cuerpo completo','Movilidad articular','Estiramientos profundos','Baño de contraste'] },
+  ],
+  maintain: [
+    { day:'Lunes', name:'CARDIO MODERADO', type:'cardio', dur:'45 min',
+      ex:['Trote a ritmo cómodo 30 min','Abdominales 3×15','Flexiones 3×15','Estiramiento final'] },
+    { day:'Martes', name:'FUERZA GENERAL', type:'strength', dur:'50 min',
+      ex:['Sentadillas 3×12','Press de banca 3×12','Remo 3×12','Peso muerto 3×10'] },
+    { day:'Miércoles', name:'YOGA Y MOVILIDAD', type:'flex', dur:'40 min',
+      ex:['Saludo al sol 5 rondas','Posturas de equilibrio','Estiramientos de cadera','Meditación 10 min'] },
+    { day:'Jueves', name:'HIIT MODERADO', type:'hiit', dur:'40 min',
+      ex:['Circuito 3 rondas: Burpees×10','Sentadilla×15','Push-ups×12','Mountain climbers×20'] },
+    { day:'Viernes', name:'FUERZA FUNCIONAL', type:'strength', dur:'50 min',
+      ex:['TRX o bandas elásticas','Kettlebell swing 3×15','Turkish get-up 2×5','Core estabilizador'] },
+    { day:'Sábado', name:'DEPORTE RECREATIVO', type:'cardio', dur:'60 min',
+      ex:['Fútbol, tenis o natación','Bicicleta al aire libre','Senderismo','Actividad de preferencia'] },
+    { day:'Domingo', name:'DESCANSO ACTIVO', type:'flex', dur:'30 min',
+      ex:['Caminata tranquila','Estiramiento completo','Técnicas de respiración','Preparación mental'] },
+  ],
+};
+
+const nutritionData = {
+  lose: [
+    { icon:'🥗', name:'Déficit Calórico', desc:'Reducción de 400-600 kcal diarias de tu mantenimiento. Prioriza alimentos de volumen.' },
+    { icon:'🍗', name:'Proteína Alta', desc:'1.6-2g por kg de peso corporal. Pollo, pescado, claras de huevo, proteína en polvo.' },
+    { icon:'🥦', name:'Vegetales Sin Límite', desc:'Brócoli, espinaca, pepino, lechuga. Llenan mucho con pocas calorías.' },
+    { icon:'💧', name:'Hidratación', desc:'3+ litros de agua al día. El agua antes de comer reduce el apetito hasta 30%.' },
+    { icon:'⏰', name:'Ayuno Intermitente', desc:'Considera la ventana 16:8 para facilitar el déficit calórico naturalmente.' },
+  ],
+  gain: [
+    { icon:'🍚', name:'Superávit Calórico', desc:'Agrega 300-500 kcal al mantenimiento. Carbohidratos complejos como base.' },
+    { icon:'🥩', name:'Proteína de Calidad', desc:'2-2.5g por kg de peso. Carne, huevos, proteína whey post-entreno son clave.' },
+    { icon:'🌾', name:'Carbohidratos Estratégicos', desc:'Avena, arroz integral, pasta, papa. Son el combustible del músculo.' },
+    { icon:'🥑', name:'Grasas Saludables', desc:'Aguacate, frutos secos, aceite de oliva. Apoyan hormonas anabólicas.' },
+    { icon:'🕐', name:'Timing Nutricional', desc:'Come cada 3-4 horas. No pases más de 5 horas sin proteína de calidad.' },
+  ],
+  maintain: [
+    { icon:'⚖️', name:'Balance Calórico', desc:'Come lo que gastas. Monitorea tu peso semanalmente y ajusta según necesidad.' },
+    { icon:'🎨', name:'Variedad de Alimentos', desc:'Un plato colorido garantiza micronutrientes esenciales para el rendimiento.' },
+    { icon:'🐟', name:'Omega-3 Diario', desc:'Salmón, sardinas, linaza o suplemento. Reduce inflamación y mejora recuperación.' },
+    { icon:'🍌', name:'Pre y Post Entreno', desc:'Carbohidrato antes + proteína + carb después del entrenamiento.' },
+    { icon:'😴', name:'Sueño y Recuperación', desc:'8 horas mínimo. El cuerpo se repara durante el sueño profundo.' },
+  ],
+};
+
+const tipsData = {
+  lose: [
+    'Pésate siempre por la mañana, en ayunas y en la misma condición para lecturas precisas.',
+    'Registra tus comidas al menos 3 semanas. La conciencia es la herramienta más poderosa.',
+    'El cardio en ayunas puede acelerar la oxidación de grasa en un 20% adicional.',
+    'Levanta pesas aunque quieras bajar de peso: el músculo quema más calorías en reposo.',
+    'Reduce el alcohol: 7 kcal por gramo, bloquea la quema de grasa y aumenta el apetito.',
+    'Caminar 10,000 pasos diarios puede quemar 300-500 kcal adicionales sin esfuerzo intenso.',
+  ],
+  gain: [
+    'Si no puedes comer por saciedad, usa batidos hipercalóricos: avena + plátano + proteína + mantequilla de maní.',
+    'La progresión de carga es fundamental: intenta aumentar peso o repeticiones cada semana.',
+    'Duerme 8-9 horas. La mayor parte de la hormona del crecimiento se libera en sueño profundo.',
+    'El estrés crónico eleva el cortisol y bloquea la ganancia muscular. Gestiona tu estrés.',
+    'No saltes el desayuno: es tu primera ventana anabólica del día.',
+    'Mide tu progreso con fotos y circunferencias, no solo con la báscula.',
+  ],
+  maintain: [
+    'Varía tus entrenamientos cada 4-6 semanas para evitar la adaptación y el estancamiento.',
+    'La consistencia supera a la intensidad. Mejor 4 días moderados toda la vida que 7 días intensos 1 mes.',
+    'Incorpora actividad fuera del gym: escaleras, caminar, estirarse durante el trabajo.',
+    'Realiza chequeos médicos anuales. El rendimiento físico va de la mano con la salud interna.',
+    'Entrena con alguien: la responsabilidad social aumenta la adherencia en más del 60%.',
+    'Celebra las victorias pequeñas: cada semana de consistencia es un logro real.',
+  ],
+};
+
+function buildDashboard() {
+  const { name, weight, height, imc, goal, level } = userData;
+
+  document.getElementById('dash-name').textContent = name.split(' ')[0].toUpperCase();
+
+  // Stats
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-chip"><span class="val">${weight}kg</span><span class="lbl">Peso</span></div>
+    <div class="stat-chip"><span class="val">${height}cm</span><span class="lbl">Talla</span></div>
+    <div class="stat-chip"><span class="val">${imc.toFixed(1)}</span><span class="lbl">IMC</span></div>
+  `;
+
+  // Goal badge
+  const goalText = { lose:'OBJETIVO: BAJAR DE PESO', gain:'OBJETIVO: GANAR MASA MUSCULAR', maintain:'OBJETIVO: MANTENIMIENTO' };
+  const goalIcon = { lose:'🔥', gain:'💪', maintain:'⚡' };
+  const imcLabel = imc < 18.5 ? 'Bajo peso' : imc < 25 ? 'Peso normal' : imc < 30 ? 'Sobrepeso' : 'Obesidad';
+  document.getElementById('goal-area').innerHTML = `
+    <div class="goal-badge ${goal}">
+      <span class="icon">${goalIcon[goal]}</span>
+      ${goalText[goal]} — IMC: ${imc.toFixed(1)} (${imcLabel})
+    </div>
+  `;
+
+  // Routine cards
+  const rdata = routines[goal];
+  document.getElementById('routine-grid').innerHTML = rdata.map(r => `
+    <div class="routine-card ${r.type}">
+      <div class="day-tag">${r.day}</div>
+      <h3>${r.name}</h3>
+      <div class="duration-tag">${r.dur}</div>
+      <ul class="exercises">${r.ex.map(e => `<li>${e}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+
+  // Nutrition
+  const ndata = nutritionData[goal];
+  document.getElementById('nutrition-grid').innerHTML = ndata.map(n => `
+    <div class="nutrition-card">
+      <span class="nut-icon">${n.icon}</span>
+      <h4>${n.name}</h4>
+      <p>${n.desc}</p>
+    </div>
+  `).join('');
+
+  // Tips
+  const tips = tipsData[goal];
+  document.getElementById('tips-list').innerHTML = tips.map((t, i) => `
+    <div class="tip-item">
+      <span class="tip-num">0${i+1}</span>
+      <span>${t}</span>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
